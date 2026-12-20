@@ -1,0 +1,37 @@
+<!-- wp:template-part {"slug":"header","tagName":"header","className":"site-header-part"} /-->
+
+<!-- wp:group {"tagName":"main","className":"site-main","layout":{"type":"constrained"}} -->
+<main class="wp-block-group site-main"><!-- wp:group {"align":"full","className":"page-hero page-hero--plain","layout":{"type":"constrained"}} -->
+<div class="wp-block-group alignfull page-hero page-hero--plain"><!-- wp:query-title {"type":"search","className":"page-hero__title"} /-->
+
+<!-- wp:search {"label":"Search","showLabel":false,"buttonText":"Search"} /--></div>
+<!-- /wp:group -->
+
+<!-- wp:query {"queryId":1,"query":{"perPage":9,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","inherit":true},"align":"wide","className":"post-grid"} -->
+<div class="wp-block-query alignwide post-grid"><!-- wp:post-template {"layout":{"type":"grid","columnCount":3}} -->
+<!-- wp:post-featured-image {"isLink":true} /-->
+
+<!-- wp:post-date {"className":"eyebrow"} /-->
+
+<!-- wp:post-title {"level":3,"isLink":true} /-->
+
+<!-- wp:post-excerpt {"excerptLength":24} /-->
+<!-- /wp:post-template -->
+
+<!-- wp:query-pagination {"layout":{"type":"flex","justifyContent":"center"}} -->
+<!-- wp:query-pagination-previous /-->
+
+<!-- wp:query-pagination-numbers /-->
+
+<!-- wp:query-pagination-next /-->
+<!-- /wp:query-pagination -->
+
+<!-- wp:query-no-results -->
+<!-- wp:paragraph -->
+<p>Nothing here yet.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:query-no-results --></div>
+<!-- /wp:query --></main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer","className":"site-footer-part"} /-->

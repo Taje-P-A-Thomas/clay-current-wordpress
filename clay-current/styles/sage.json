@@ -1,0 +1,20 @@
+{
+  "$schema": "https://schemas.wp.org/wp/6.4/theme.json",
+  "version": 2,
+  "title": "Sage",
+  "settings": {
+    "color": {
+      "palette": [
+        { "slug": "paper", "name": "Paper", "color": "#eef1ea" },
+        { "slug": "paper-2", "name": "Bisque", "color": "#e1e7dc" },
+        { "slug": "white", "name": "White", "color": "#fbfcf8" },
+        { "slug": "clay", "name": "Terracotta", "color": "#4f6b4a" },
+        { "slug": "clay-dark", "name": "Kiln brick", "color": "#3a5236" },
+        { "slug": "sage", "name": "Sage", "color": "#b4532f" },
+        { "slug": "ink", "name": "Ink", "color": "#1f2620" },
+        { "slug": "stone", "name": "Stone", "color": "#5d665b" },
+        { "slug": "line", "name": "Line", "color": "#cfd8c9" }
+      ]
+    }
+  }
+}
