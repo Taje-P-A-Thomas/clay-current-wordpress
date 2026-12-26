@@ -1,5 +1,7 @@
 # Clay & Current
 
+![CI](https://github.com/Taje-P-A-Thomas/clay-current-wordpress/actions/workflows/ci.yml/badge.svg)
+
 WordPress theme code for the Clay & Current site.
 
 ## Contents
