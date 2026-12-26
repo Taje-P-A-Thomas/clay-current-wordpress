@@ -1,0 +1,22 @@
+<?php
+/**
+ * Plugin Name: Clay & Current enhancements
+ * Description: Stronger contrast on section labels and the footer note, and no footer social icons that lead nowhere. Built by Taje Thomas.
+ * Version: 1.0.0
+ * Author: Taje Thomas
+ */
+if (!defined('ABSPATH')) { exit; }
+
+// Footer social icons: the demo links point at the bare Instagram and Facebook home pages, so hide them until real profiles are set.
+add_filter('option_clay_biz', function ($biz) {
+  if (!is_array($biz)) { return $biz; }
+  foreach (array('instagram', 'facebook', 'tiktok') as $net) {
+    if (!empty($biz[$net]) && preg_match('#^https?://(www\.)?(instagram|facebook|tiktok)\.com/?$#i', $biz[$net])) { $biz[$net] = ''; }
+  }
+  return $biz;
+});
+
+// Section labels in clay on the warm paper background fell just short of easy reading; deepen the clay and drop the footer note fade.
+add_action('wp_head', function () {
+  echo '<style id="clay-current-enhancements">.eyebrow{color:#933f1f}.cw-concept{opacity:1}.news-band__lede{color:#fff}</style>';
+}, 30);
