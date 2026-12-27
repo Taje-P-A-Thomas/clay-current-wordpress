@@ -34,7 +34,19 @@
 <!-- /wp:column -->
 
 <!-- wp:column {"verticalAlignment":"center","className":"clay-hero__media"} -->
-<div class="wp-block-column is-vertically-aligned-center clay-hero__media"><?php echo cw_image_block( 'hero', 'Handmade vases, mugs and bowls on a studio shelf in soft afternoon light', array( 'class' => 'clay-hero__img', 'size' => 'full', 'align' => '' ) ); ?></div>
+<div class="wp-block-column is-vertically-aligned-center clay-hero__media">
+<?php
+echo cw_image_block(
+	'hero',
+	'Handmade vases, mugs and bowls on a studio shelf in soft afternoon light',
+	array(
+		'class' => 'clay-hero__img',
+		'size'  => 'full',
+		'align' => '',
+	)
+);
+?>
+</div>
 <!-- /wp:column --></div>
 <!-- /wp:columns --></div>
 <!-- /wp:group -->
@@ -80,7 +92,19 @@
 <!-- wp:group {"align":"full","className":"section section--alt","layout":{"type":"constrained"}} -->
 <div class="wp-block-group alignfull section section--alt"><!-- wp:columns {"verticalAlignment":"center","align":"wide","className":"story"} -->
 <div class="wp-block-columns are-vertically-aligned-center alignwide story"><!-- wp:column {"verticalAlignment":"center"} -->
-<div class="wp-block-column is-vertically-aligned-center"><?php echo cw_image_block( 'kiln', 'Pieces stacked on shelves inside the kiln, glowing with heat', array( 'class' => 'rounded reveal', 'size' => 'large', 'align' => '' ) ); ?></div>
+<div class="wp-block-column is-vertically-aligned-center">
+<?php
+echo cw_image_block(
+	'kiln',
+	'Pieces stacked on shelves inside the kiln, glowing with heat',
+	array(
+		'class' => 'rounded reveal',
+		'size'  => 'large',
+		'align' => '',
+	)
+);
+?>
+</div>
 <!-- /wp:column -->
 
 <!-- wp:column {"verticalAlignment":"center","className":"story__copy"} -->
@@ -113,7 +137,18 @@
 
 <!-- wp:group {"align":"full","className":"section section--flush-top","layout":{"type":"constrained"}} -->
 <div class="wp-block-group alignfull section section--flush-top"><!-- wp:group {"align":"wide","className":"lookbook"} -->
-<div class="wp-block-group alignwide lookbook"><?php echo cw_image_block( 'table', 'A table set with ceramic plates, bowls and linen napkins seen from above', array( 'class' => 'lookbook__img', 'size' => 'full', 'align' => '' ) ); ?>
+<div class="wp-block-group alignwide lookbook">
+<?php
+echo cw_image_block(
+	'table',
+	'A table set with ceramic plates, bowls and linen napkins seen from above',
+	array(
+		'class' => 'lookbook__img',
+		'size'  => 'full',
+		'align' => '',
+	)
+);
+?>
 
 <!-- wp:group {"className":"lookbook__card","layout":{"type":"constrained"}} -->
 <div class="wp-block-group lookbook__card"><!-- wp:paragraph {"className":"eyebrow"} -->

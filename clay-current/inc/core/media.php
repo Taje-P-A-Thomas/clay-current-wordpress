@@ -28,7 +28,15 @@ function cw_img( $key, $size = 'full' ) {
 
 /** An Image block (valid editor markup). */
 function cw_image_block( $key, $alt, $args = array() ) {
-	$a     = wp_parse_args( $args, array( 'class' => '', 'size' => 'large', 'radius' => '', 'align' => '' ) );
+	$a     = wp_parse_args(
+		$args,
+		array(
+			'class'  => '',
+			'size'   => 'large',
+			'radius' => '',
+			'align'  => '',
+		)
+	);
 	$id    = cw_img_id( $key );
 	$attrs = array();
 	if ( $id ) {
@@ -45,8 +53,8 @@ function cw_image_block( $key, $alt, $args = array() ) {
 	$fig_class = trim( 'wp-block-image ' . ( $a['align'] ? 'align' . $a['align'] . ' ' : '' ) . 'size-' . $a['size'] . ' ' . $a['class'] );
 	$img_class = $id ? ' class="wp-image-' . $id . '"' : '';
 	return '<!-- wp:image ' . wp_json_encode( $attrs, JSON_UNESCAPED_SLASHES ) . " -->\n" .
-		'<figure class="' . esc_attr( $fig_class ) . '"><img src="' . esc_url( cw_img( $key, $a['size'] ) ) . '" alt="' . esc_attr( $alt ) . '"' . $img_class . '/></figure>' .
-		"\n<!-- /wp:image -->";
+	'<figure class="' . esc_attr( $fig_class ) . '"><img src="' . esc_url( cw_img( $key, $a['size'] ) ) . '" alt="' . esc_attr( $alt ) . '"' . $img_class . '/></figure>' .
+	"\n<!-- /wp:image -->";
 }
 
 /** Copy every theme image listed by the site into the Media Library (once each). */
@@ -67,11 +75,14 @@ function cw_import_images( $images ) {
 		if ( ! empty( $upload['error'] ) ) {
 			continue;
 		}
-		$id = wp_insert_attachment( array(
-			'post_mime_type' => 'image/jpeg',
-			'post_title'     => $alt,
-			'post_status'    => 'inherit',
-		), $upload['file'] );
+		$id = wp_insert_attachment(
+			array(
+				'post_mime_type' => 'image/jpeg',
+				'post_title'     => $alt,
+				'post_status'    => 'inherit',
+			),
+			$upload['file']
+		);
 		if ( ! $id || is_wp_error( $id ) ) {
 			continue;
 		}
@@ -85,7 +96,7 @@ function cw_import_images( $images ) {
 
 /** Gallery of images for a post (from a gallery field), falling back to the featured image. */
 function cw_gallery_ids( $post_id, $field = 'gallery' ) {
-	$ids = array_filter( array_map( 'absint', explode( ',', (string) cw_meta( $post_id, $field ) ) ) );
+	$ids   = array_filter( array_map( 'absint', explode( ',', (string) cw_meta( $post_id, $field ) ) ) );
 	$thumb = get_post_thumbnail_id( $post_id );
 	if ( $thumb && ! in_array( $thumb, $ids, true ) ) {
 		array_unshift( $ids, $thumb );

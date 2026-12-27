@@ -13,9 +13,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-add_action( 'after_setup_theme', function () {
-	add_theme_support( 'woocommerce' );
-} );
+add_action(
+	'after_setup_theme',
+	function () {
+		add_theme_support( 'woocommerce' );
+	}
+);
 
 /* ---------- The functions the shared shop code expects ---------- */
 
@@ -45,7 +48,7 @@ function clay_checkout_url() {
 /** One product object per request, however many times a page asks. */
 function clay_wc( $id ) {
 	static $cache = array();
-	$id = (int) $id;
+	$id           = (int) $id;
 	if ( ! array_key_exists( $id, $cache ) ) {
 		$cache[ $id ] = wc_get_product( $id );
 	}
@@ -93,7 +96,13 @@ function clay_variants( $id ) {
 		}
 	}
 	if ( ! $out && $p ) {
-		$out['standard'] = array( 'key' => 'standard', 'name' => 'Standard', 'stock' => clay_stock_of( $p ), 'image' => 0, 'vid' => (int) $p->get_id() );
+		$out['standard'] = array(
+			'key'   => 'standard',
+			'name'  => 'Standard',
+			'stock' => clay_stock_of( $p ),
+			'image' => 0,
+			'vid'   => (int) $p->get_id(),
+		);
 	}
 	return $out;
 }
@@ -135,11 +144,31 @@ function clay_bag_count() {
 }
 
 /* The label, details and care notes on the product page, edited beside WooCommerce's own fields. */
-cw_field_box( 'product', 'Product page extras', array(
-	'badge'   => array( 'label' => 'Label', 'type' => 'select', 'options' => array( '' => 'None', 'new' => 'New', 'bestseller' => 'Bestseller', 'limited' => 'Small batch' ) ),
-	'details' => array( 'label' => 'Details', 'type' => 'lines', 'help' => 'One per line, for example "Holds: 350 ml".' ),
-	'care'    => array( 'label' => 'Care', 'type' => 'textarea' ),
-) );
+cw_field_box(
+	'product',
+	'Product page extras',
+	array(
+		'badge'   => array(
+			'label'   => 'Label',
+			'type'    => 'select',
+			'options' => array(
+				''           => 'None',
+				'new'        => 'New',
+				'bestseller' => 'Bestseller',
+				'limited'    => 'Small batch',
+			),
+		),
+		'details' => array(
+			'label' => 'Details',
+			'type'  => 'lines',
+			'help'  => 'One per line, for example "Holds: 350 ml".',
+		),
+		'care'    => array(
+			'label' => 'Care',
+			'type'  => 'textarea',
+		),
+	)
+);
 
 /* ---------- Delivery prices come from WooCommerce's shipping zones ---------- */
 
@@ -174,58 +203,108 @@ function clay_rate( $method ) {
 	return (float) cw_biz( 'kingston' === $method ? 'rate_kingston' : 'rate_island' );
 }
 
-add_filter( 'cw_biz_defaults', function ( $d ) {
-	return array_merge( $d, array( 'free_over' => 15000, 'rate_kingston' => 900, 'rate_island' => 1800 ) );
-} );
+add_filter(
+	'cw_biz_defaults',
+	function ( $d ) {
+		return array_merge(
+			$d,
+			array(
+				'free_over'     => 15000,
+				'rate_kingston' => 900,
+				'rate_island'   => 1800,
+			)
+		);
+	}
+);
 
 /* When an order qualifies for free delivery, don't also offer the paid courier. */
-add_filter( 'woocommerce_package_rates', function ( $rates ) {
-	$free = array_filter( $rates, function ( $r ) {
-		return 'free_shipping' === $r->get_method_id();
-	} );
-	if ( ! $free ) {
-		return $rates;
-	}
-	return array_filter( $rates, function ( $r ) {
-		return in_array( $r->get_method_id(), array( 'free_shipping', 'pickup_location', 'local_pickup' ), true );
-	} );
-}, 100 );
+add_filter(
+	'woocommerce_package_rates',
+	function ( $rates ) {
+		$free = array_filter(
+			$rates,
+			function ( $r ) {
+				return 'free_shipping' === $r->get_method_id();
+			}
+		);
+		if ( ! $free ) {
+			return $rates;
+		}
+		return array_filter(
+			$rates,
+			function ( $r ) {
+				return in_array( $r->get_method_id(), array( 'free_shipping', 'pickup_location', 'local_pickup' ), true );
+			}
+		);
+	},
+	100
+);
 
 /* Jamaica has no postcodes, and its states are parishes. */
-add_filter( 'woocommerce_get_country_locale', function ( $locale ) {
-	$locale['JM'] = array_merge( isset( $locale['JM'] ) ? $locale['JM'] : array(), array(
-		'postcode' => array( 'required' => false, 'hidden' => true ),
-		'state'    => array( 'label' => 'Parish', 'required' => true ),
-		'city'     => array( 'label' => 'Town or district' ),
-	) );
-	return $locale;
-} );
+add_filter(
+	'woocommerce_get_country_locale',
+	function ( $locale ) {
+		$locale['JM'] = array_merge(
+			isset( $locale['JM'] ) ? $locale['JM'] : array(),
+			array(
+				'postcode' => array(
+					'required' => false,
+					'hidden'   => true,
+				),
+				'state'    => array(
+					'label'    => 'Parish',
+					'required' => true,
+				),
+				'city'     => array( 'label' => 'Town or district' ),
+			)
+		);
+		return $locale;
+	}
+);
 
 /* ---------- The bag drawer uses WooCommerce's cart ---------- */
 
-add_action( 'wp_enqueue_scripts', function () {
-	wp_add_inline_script( 'cw-site', 'window.clayWoo = ' . wp_json_encode( array(
-		'api'      => esc_url_raw( rest_url( 'wc/store/v1/' ) ),
-		'count'    => clay_bag_count(),
-		'freeOver' => clay_free_over(),
-		'nonce'    => wp_create_nonce( 'wc_store_api' ),
-	) ) . ';', 'before' );
-}, 20 );
+add_action(
+	'wp_enqueue_scripts',
+	function () {
+		wp_add_inline_script(
+			'cw-site',
+			'window.clayWoo = ' . wp_json_encode(
+				array(
+					'api'      => esc_url_raw( rest_url( 'wc/store/v1/' ) ),
+					'count'    => clay_bag_count(),
+					'freeOver' => clay_free_over(),
+					'nonce'    => wp_create_nonce( 'wc_store_api' ),
+				)
+			) . ';',
+			'before'
+		);
+	},
+	20
+);
 
 /* The theme's checkout block, if it's still on a page, points to WooCommerce's checkout. */
-cw_block( 'checkout', array(
-	'title'       => 'Checkout',
-	'description' => 'WooCommerce runs checkout on this site. This block links to it.',
-	'icon'        => 'bag',
-	'render'      => function () {
-		return '<p class="cw-empty">Checkout has moved. <a href="' . esc_url( clay_checkout_url() ) . '">Go to checkout</a></p>';
-	},
-) );
+cw_block(
+	'checkout',
+	array(
+		'title'       => 'Checkout',
+		'description' => 'WooCommerce runs checkout on this site. This block links to it.',
+		'icon'        => 'bag',
+		'render'      => function () {
+			return '<p class="cw-empty">Checkout has moved. <a href="' . esc_url( clay_checkout_url() ) . '">Go to checkout</a></p>';
+		},
+	)
+);
 
 /* Product pages: WooCommerce's single product, drawn by the theme's product block. */
 add_filter( 'woocommerce_product_variation_title_include_attributes', '__return_false' );
 
 // Show Jamaican dollars as J$ so they can't be read as US dollars.
-add_filter( 'woocommerce_currency_symbol', function ( $symbol, $currency ) {
-	return 'JMD' === $currency ? 'J$' : $symbol;
-}, 10, 2 );
+add_filter(
+	'woocommerce_currency_symbol',
+	function ( $symbol, $currency ) {
+		return 'JMD' === $currency ? 'J$' : $symbol;
+	},
+	10,
+	2
+);

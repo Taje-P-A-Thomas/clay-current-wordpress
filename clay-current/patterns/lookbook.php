@@ -7,7 +7,18 @@
 ?>
 <!-- wp:group {"align":"full","className":"section section--flush-top","layout":{"type":"constrained"}} -->
 <div class="wp-block-group alignfull section section--flush-top"><!-- wp:group {"align":"wide","className":"lookbook"} -->
-<div class="wp-block-group alignwide lookbook"><?php echo cw_image_block( 'table', 'A table set with ceramic plates, bowls and linen napkins seen from above', array( 'class' => 'lookbook__img', 'size' => 'full', 'align' => '' ) ); ?>
+<div class="wp-block-group alignwide lookbook">
+<?php
+echo cw_image_block(
+	'table',
+	'A table set with ceramic plates, bowls and linen napkins seen from above',
+	array(
+		'class' => 'lookbook__img',
+		'size'  => 'full',
+		'align' => '',
+	)
+);
+?>
 
 <!-- wp:group {"className":"lookbook__card","layout":{"type":"constrained"}} -->
 <div class="wp-block-group lookbook__card"><!-- wp:paragraph {"className":"eyebrow"} -->

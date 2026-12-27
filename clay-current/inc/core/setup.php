@@ -11,11 +11,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_action( 'after_switch_theme', 'cw_run_setup' );
 
 /* Safety net: if activation happened somewhere the hook didn't fire, finish setup on the next admin visit. */
-add_action( 'admin_init', function () {
-	if ( ! get_option( CW_PFX . '_setup_done' ) && current_user_can( 'manage_options' ) ) {
-		cw_run_setup();
+add_action(
+	'admin_init',
+	function () {
+		if ( ! get_option( CW_PFX . '_setup_done' ) && current_user_can( 'manage_options' ) ) {
+			cw_run_setup();
+		}
 	}
-} );
+);
 
 function cw_run_setup() {
 	if ( get_option( CW_PFX . '_setup_done' ) || ! function_exists( 'cw_site_data' ) ) {
@@ -77,23 +80,25 @@ function cw_run_setup() {
 	$item_ids = array();
 	$order    = 0;
 	foreach ( (array) ( isset( $site['items'] ) ? $site['items'] : array() ) as $item ) {
-		$order++;
+		++$order;
 		$existing = get_page_by_path( $item['slug'], OBJECT, $item['type'] );
 		if ( $existing ) {
 			$item_ids[ $item['slug'] ] = $existing->ID;
 			continue;
 		}
 		$content = isset( $item['content'] ) ? $item['content'] : '';
-		$id      = wp_insert_post( array(
-			'post_type'    => $item['type'],
-			'post_status'  => 'publish',
-			'post_title'   => $item['title'],
-			'post_name'    => $item['slug'],
-			'post_excerpt' => isset( $item['excerpt'] ) ? $item['excerpt'] : '',
-			'post_content' => $content,
-			'menu_order'   => isset( $item['order'] ) ? $item['order'] : $order,
-			'post_date'    => isset( $item['date'] ) ? $item['date'] : current_time( 'mysql' ),
-		) );
+		$id      = wp_insert_post(
+			array(
+				'post_type'    => $item['type'],
+				'post_status'  => 'publish',
+				'post_title'   => $item['title'],
+				'post_name'    => $item['slug'],
+				'post_excerpt' => isset( $item['excerpt'] ) ? $item['excerpt'] : '',
+				'post_content' => $content,
+				'menu_order'   => isset( $item['order'] ) ? $item['order'] : $order,
+				'post_date'    => isset( $item['date'] ) ? $item['date'] : current_time( 'mysql' ),
+			)
+		);
 		if ( ! $id || is_wp_error( $id ) ) {
 			continue;
 		}
@@ -134,16 +139,18 @@ function cw_run_setup() {
 			$page_ids[ $slug ] = $existing->ID;
 			continue;
 		}
-		$page_ids[ $slug ] = wp_insert_post( array(
-			'post_type'    => 'page',
-			'post_status'  => 'publish',
-			'post_title'   => $page['title'],
-			'post_name'    => $slug,
-			'post_excerpt' => isset( $page['excerpt'] ) ? $page['excerpt'] : '',
-			'post_content' => isset( $page['pattern'] ) ? cw_pattern_markup( $page['pattern'] ) : '',
-			'menu_order'   => count( $page_ids ),
-			'meta_input'   => isset( $page['template'] ) ? array( '_wp_page_template' => $page['template'] ) : array(),
-		) );
+		$page_ids[ $slug ] = wp_insert_post(
+			array(
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_title'   => $page['title'],
+				'post_name'    => $slug,
+				'post_excerpt' => isset( $page['excerpt'] ) ? $page['excerpt'] : '',
+				'post_content' => isset( $page['pattern'] ) ? cw_pattern_markup( $page['pattern'] ) : '',
+				'menu_order'   => count( $page_ids ),
+				'meta_input'   => isset( $page['template'] ) ? array( '_wp_page_template' => $page['template'] ) : array(),
+			)
+		);
 	}
 	if ( ! empty( $site['front'] ) && ! empty( $page_ids[ $site['front'] ] ) && ! is_wp_error( $page_ids[ $site['front'] ] ) ) {
 		update_option( 'show_on_front', 'page' );
@@ -160,17 +167,35 @@ function cw_run_setup() {
 			list( $label, $target ) = $m;
 			if ( isset( $page_ids[ $target ] ) && ! is_wp_error( $page_ids[ $target ] ) ) {
 				$pid     = $page_ids[ $target ];
-				$links[] = '<!-- wp:navigation-link ' . wp_json_encode( array( 'label' => $label, 'type' => 'page', 'id' => $pid, 'url' => get_permalink( $pid ), 'kind' => 'post-type' ), JSON_UNESCAPED_SLASHES ) . ' /-->';
+				$links[] = '<!-- wp:navigation-link ' . wp_json_encode(
+					array(
+						'label' => $label,
+						'type'  => 'page',
+						'id'    => $pid,
+						'url'   => get_permalink( $pid ),
+						'kind'  => 'post-type',
+					),
+					JSON_UNESCAPED_SLASHES
+				) . ' /-->';
 			} else {
-				$links[] = '<!-- wp:navigation-link ' . wp_json_encode( array( 'label' => $label, 'url' => home_url( $target ), 'kind' => 'custom' ), JSON_UNESCAPED_SLASHES ) . ' /-->';
+				$links[] = '<!-- wp:navigation-link ' . wp_json_encode(
+					array(
+						'label' => $label,
+						'url'   => home_url( $target ),
+						'kind'  => 'custom',
+					),
+					JSON_UNESCAPED_SLASHES
+				) . ' /-->';
 			}
 		}
-		$nav = wp_insert_post( array(
-			'post_type'    => 'wp_navigation',
-			'post_status'  => 'publish',
-			'post_title'   => $site['name'] . ' menu',
-			'post_content' => implode( "\n", $links ),
-		) );
+		$nav = wp_insert_post(
+			array(
+				'post_type'    => 'wp_navigation',
+				'post_status'  => 'publish',
+				'post_title'   => $site['name'] . ' menu',
+				'post_content' => implode( "\n", $links ),
+			)
+		);
 		if ( $nav && ! is_wp_error( $nav ) ) {
 			update_option( CW_PFX . '_nav_id', $nav );
 		}

@@ -34,7 +34,19 @@
 <!-- /wp:column -->
 
 <!-- wp:column {"verticalAlignment":"center","className":"clay-hero__media"} -->
-<div class="wp-block-column is-vertically-aligned-center clay-hero__media"><?php echo cw_image_block( 'hero', 'Handmade vases, mugs and bowls on a studio shelf in soft afternoon light', array( 'class' => 'clay-hero__img', 'size' => 'full', 'align' => '' ) ); ?></div>
+<div class="wp-block-column is-vertically-aligned-center clay-hero__media">
+<?php
+echo cw_image_block(
+	'hero',
+	'Handmade vases, mugs and bowls on a studio shelf in soft afternoon light',
+	array(
+		'class' => 'clay-hero__img',
+		'size'  => 'full',
+		'align' => '',
+	)
+);
+?>
+</div>
 <!-- /wp:column --></div>
 <!-- /wp:columns --></div>
 <!-- /wp:group -->

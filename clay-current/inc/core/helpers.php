@@ -7,16 +7,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Read a field saved on a post (prices, sizes, dates and so on). */
-function cw_meta( $post_id, $key, $default = '' ) {
+function cw_meta( $post_id, $key, $fallback = '' ) {
 	$value = get_post_meta( $post_id, '_cw_' . $key, true );
-	return ( '' === $value || null === $value ) ? $default : $value;
+	return ( '' === $value || null === $value ) ? $fallback : $value;
 }
 
 /** Money, using the currency set under Business details. */
 function cw_money( $amount, $decimals = null ) {
 	$amount = (float) $amount;
 	if ( null === $decimals ) {
-		$decimals = ( floor( $amount ) == $amount ) ? 0 : 2;
+		$decimals = ( floor( $amount ) === $amount ) ? 0 : 2;
 	}
 	return cw_biz( 'currency_symbol' ) . number_format_i18n( $amount, $decimals );
 }
@@ -44,8 +44,9 @@ function cw_block_post_id( $block = null ) {
 	if ( $block && ! empty( $block->context['postId'] ) ) {
 		return (int) $block->context['postId'];
 	}
-	if ( isset( $_GET['post_id'] ) ) { // Editor preview.
-		return absint( $_GET['post_id'] );
+	// Editor preview: the post being previewed; it is only read, never saved.
+	if ( isset( $_GET['post_id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return absint( $_GET['post_id'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	}
 	return (int) get_the_ID();
 }

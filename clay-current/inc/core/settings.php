@@ -9,8 +9,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function cw_days() {
 	return array(
-		'mon' => __( 'Monday' ), 'tue' => __( 'Tuesday' ), 'wed' => __( 'Wednesday' ), 'thu' => __( 'Thursday' ),
-		'fri' => __( 'Friday' ), 'sat' => __( 'Saturday' ), 'sun' => __( 'Sunday' ),
+		'mon' => __( 'Monday' ),
+		'tue' => __( 'Tuesday' ),
+		'wed' => __( 'Wednesday' ),
+		'thu' => __( 'Thursday' ),
+		'fri' => __( 'Friday' ),
+		'sat' => __( 'Saturday' ),
+		'sun' => __( 'Sunday' ),
 	);
 }
 
@@ -18,26 +23,33 @@ function cw_days() {
 function cw_biz_defaults() {
 	$hours = array();
 	foreach ( array_keys( cw_days() ) as $d ) {
-		$hours[ $d ] = array( 'open' => '09:00', 'close' => '17:00', 'closed' => in_array( $d, array( 'sat', 'sun' ), true ) );
+		$hours[ $d ] = array(
+			'open'   => '09:00',
+			'close'  => '17:00',
+			'closed' => in_array( $d, array( 'sat', 'sun' ), true ),
+		);
 	}
-	return apply_filters( 'cw_biz_defaults', array(
-		'name'            => get_bloginfo( 'name' ),
-		'phone'           => '',
-		'whatsapp'        => '',
-		'email'           => '',
-		'notify_email'    => '',
-		'address'         => '',
-		'city'            => '',
-		'country'         => 'Jamaica',
-		'map_url'         => '',
-		'currency_symbol' => '$',
-		'currency_code'   => 'USD',
-		'instagram'       => '',
-		'facebook'        => '',
-		'tiktok'          => '',
-		'hours'           => $hours,
-		'hours_note'      => '',
-	) );
+	return apply_filters(
+		'cw_biz_defaults',
+		array(
+			'name'            => get_bloginfo( 'name' ),
+			'phone'           => '',
+			'whatsapp'        => '',
+			'email'           => '',
+			'notify_email'    => '',
+			'address'         => '',
+			'city'            => '',
+			'country'         => 'Jamaica',
+			'map_url'         => '',
+			'currency_symbol' => '$',
+			'currency_code'   => 'USD',
+			'instagram'       => '',
+			'facebook'        => '',
+			'tiktok'          => '',
+			'hours'           => $hours,
+			'hours_note'      => '',
+		)
+	);
 }
 
 /** One business setting. */
@@ -99,18 +111,25 @@ function cw_hours_grouped() {
 		if ( $last >= 0 && $groups[ $last ]['text'] === $text ) {
 			$groups[ $last ]['to'] = $label;
 		} else {
-			$groups[] = array( 'from' => $label, 'to' => '', 'text' => $text );
+			$groups[] = array(
+				'from' => $label,
+				'to'   => '',
+				'text' => $text,
+			);
 		}
 	}
 	return $groups;
 }
 
-add_action( 'admin_init', function () {
-	register_setting( CW_PFX . '_biz_group', CW_PFX . '_biz', array( 'sanitize_callback' => 'cw_biz_sanitize' ) );
-} );
+add_action(
+	'admin_init',
+	function () {
+		register_setting( CW_PFX . '_biz_group', CW_PFX . '_biz', array( 'sanitize_callback' => 'cw_biz_sanitize' ) );
+	}
+);
 
 function cw_biz_sanitize( $in ) {
-	$out = array();
+	$out      = array();
 	$defaults = cw_biz_defaults();
 	foreach ( $defaults as $key => $default ) {
 		if ( 'hours' === $key ) {
@@ -129,13 +148,15 @@ function cw_biz_sanitize( $in ) {
 	}
 	$out['hours'] = array();
 	foreach ( array_keys( cw_days() ) as $d ) {
-		$row = isset( $in['hours'][ $d ] ) ? $in['hours'][ $d ] : array();
-		$clean = function ( $t ) {
+		$row                = isset( $in['hours'][ $d ] ) ? $in['hours'][ $d ] : array();
+		$clean              = function ( $t ) {
 			return preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', (string) $t ) ? $t : '';
 		};
+		$open               = $clean( isset( $row['open'] ) ? $row['open'] : '' );
+		$close              = $clean( isset( $row['close'] ) ? $row['close'] : '' );
 		$out['hours'][ $d ] = array(
-			'open'   => $clean( isset( $row['open'] ) ? $row['open'] : '' ) ?: '09:00',
-			'close'  => $clean( isset( $row['close'] ) ? $row['close'] : '' ) ?: '17:00',
+			'open'   => $open ? $open : '09:00',
+			'close'  => $close ? $close : '17:00',
 			'closed' => ! empty( $row['closed'] ),
 		);
 	}
@@ -143,32 +164,35 @@ function cw_biz_sanitize( $in ) {
 	return $out;
 }
 
-add_action( 'admin_menu', function () {
-	add_menu_page( __( 'Business details', 'default' ), __( 'Business details', 'default' ), 'manage_options', CW_PFX . '-business', 'cw_biz_page', 'dashicons-store', 3 );
-} );
+add_action(
+	'admin_menu',
+	function () {
+		add_menu_page( __( 'Business details', 'default' ), __( 'Business details', 'default' ), 'manage_options', CW_PFX . '-business', 'cw_biz_page', 'dashicons-store', 3 );
+	}
+);
 
 function cw_biz_page() {
-	$v = function ( $k ) {
-		return esc_attr( cw_biz( $k ) );
-	};
-	$opt = CW_PFX . '_biz';
-	$text_fields = apply_filters( 'cw_biz_fields', array(
-		'name'            => array( 'Business name', 'text', 'Shown in the footer, emails and search results.' ),
-		'phone'           => array( 'Phone', 'text', '' ),
-		'whatsapp'        => array( 'WhatsApp number', 'text', 'Digits with country code, e.g. 18765550142. Leave empty to hide WhatsApp buttons.' ),
-		'email'           => array( 'Public email', 'email', '' ),
-		'notify_email'    => array( 'Send form messages to', 'email', 'Bookings, orders and messages are emailed here. Empty = the admin email in Settings → General.' ),
-		'address'         => array( 'Street address', 'text', '' ),
-		'city'            => array( 'Town / city', 'text', '' ),
-		'country'         => array( 'Country', 'text', '' ),
-		'map_url'         => array( 'Map link', 'url', 'A Google Maps link for the "Get directions" button.' ),
-		'currency_symbol' => array( 'Currency symbol', 'text', 'Shown before prices, e.g. $ or J$.' ),
-		'currency_code'   => array( 'Currency code', 'text', 'Three letters, e.g. USD or JMD (used for search engines).' ),
-		'instagram'       => array( 'Instagram link', 'url', '' ),
-		'facebook'        => array( 'Facebook link', 'url', '' ),
-		'tiktok'          => array( 'TikTok link', 'url', '' ),
-		'hours_note'      => array( 'Note under opening hours', 'text', 'Optional, e.g. "Kitchen closes 30 minutes before."' ),
-	) );
+	$opt         = CW_PFX . '_biz';
+	$text_fields = apply_filters(
+		'cw_biz_fields',
+		array(
+			'name'            => array( 'Business name', 'text', 'Shown in the footer, emails and search results.' ),
+			'phone'           => array( 'Phone', 'text', '' ),
+			'whatsapp'        => array( 'WhatsApp number', 'text', 'Digits with country code, e.g. 18765550142. Leave empty to hide WhatsApp buttons.' ),
+			'email'           => array( 'Public email', 'email', '' ),
+			'notify_email'    => array( 'Send form messages to', 'email', 'Bookings, orders and messages are emailed here. Empty = the admin email in Settings → General.' ),
+			'address'         => array( 'Street address', 'text', '' ),
+			'city'            => array( 'Town / city', 'text', '' ),
+			'country'         => array( 'Country', 'text', '' ),
+			'map_url'         => array( 'Map link', 'url', 'A Google Maps link for the "Get directions" button.' ),
+			'currency_symbol' => array( 'Currency symbol', 'text', 'Shown before prices, e.g. $ or J$.' ),
+			'currency_code'   => array( 'Currency code', 'text', 'Three letters, e.g. USD or JMD (used for search engines).' ),
+			'instagram'       => array( 'Instagram link', 'url', '' ),
+			'facebook'        => array( 'Facebook link', 'url', '' ),
+			'tiktok'          => array( 'TikTok link', 'url', '' ),
+			'hours_note'      => array( 'Note under opening hours', 'text', 'Optional, e.g. "Kitchen closes 30 minutes before."' ),
+		)
+	);
 	echo '<div class="wrap"><h1>' . esc_html__( 'Business details', 'default' ) . '</h1>';
 	echo '<p>' . esc_html__( 'Change these once and the header, footer, contact page, forms and search-engine details all update.', 'default' ) . '</p>';
 	echo '<form method="post" action="options.php">';
@@ -176,7 +200,7 @@ function cw_biz_page() {
 	echo '<table class="form-table" role="presentation">';
 	foreach ( $text_fields as $key => $f ) {
 		echo '<tr><th scope="row"><label for="cw-' . esc_attr( $key ) . '">' . esc_html( $f[0] ) . '</label></th><td>';
-		echo '<input class="regular-text" type="' . esc_attr( $f[1] ) . '" id="cw-' . esc_attr( $key ) . '" name="' . esc_attr( $opt . '[' . $key . ']' ) . '" value="' . $v( $key ) . '">';
+		echo '<input class="regular-text" type="' . esc_attr( $f[1] ) . '" id="cw-' . esc_attr( $key ) . '" name="' . esc_attr( $opt . '[' . $key . ']' ) . '" value="' . esc_attr( cw_biz( $key ) ) . '">';
 		if ( $f[2] ) {
 			echo '<p class="description">' . esc_html( $f[2] ) . '</p>';
 		}
@@ -185,7 +209,11 @@ function cw_biz_page() {
 	echo '<tr><th scope="row">' . esc_html__( 'Opening hours', 'default' ) . '</th><td><table>';
 	$hours = cw_biz( 'hours' );
 	foreach ( cw_days() as $d => $label ) {
-		$h = isset( $hours[ $d ] ) ? $hours[ $d ] : array( 'open' => '09:00', 'close' => '17:00', 'closed' => false );
+		$h = isset( $hours[ $d ] ) ? $hours[ $d ] : array(
+			'open'   => '09:00',
+			'close'  => '17:00',
+			'closed' => false,
+		);
 		$n = $opt . '[hours][' . $d . ']';
 		echo '<tr><td style="padding:4px 12px 4px 0">' . esc_html( $label ) . '</td>';
 		echo '<td style="padding:4px"><input type="time" name="' . esc_attr( $n ) . '[open]" value="' . esc_attr( $h['open'] ) . '"> – <input type="time" name="' . esc_attr( $n ) . '[close]" value="' . esc_attr( $h['close'] ) . '"></td>';
@@ -226,7 +254,7 @@ function cw_render_business_info( $attrs ) {
 		case 'hours':
 			$html .= '<dl class="cw-hours">';
 			foreach ( cw_hours_grouped() as $g ) {
-				$days = $g['to'] ? $g['from'] . ' – ' . $g['to'] : $g['from'];
+				$days  = $g['to'] ? $g['from'] . ' – ' . $g['to'] : $g['from'];
 				$html .= '<div class="cw-hours__row"><dt>' . esc_html( $days ) . '</dt><dd>' . esc_html( $g['text'] ) . '</dd></div>';
 			}
 			$html .= '</dl>';
@@ -259,7 +287,7 @@ function cw_render_business_info( $attrs ) {
 				$items[] = '<li>' . cw_icon( 'mail', 18 ) . '<a href="mailto:' . esc_attr( antispambot( cw_biz( 'email' ) ) ) . '">' . esc_html( antispambot( cw_biz( 'email' ) ) ) . '</a></li>';
 			}
 			if ( cw_biz( 'address' ) || cw_biz( 'city' ) ) {
-				$addr = esc_html( trim( cw_biz( 'address' ) . ', ' . cw_biz( 'city' ), ', ' ) );
+				$addr    = esc_html( trim( cw_biz( 'address' ) . ', ' . cw_biz( 'city' ), ', ' ) );
 				$items[] = '<li>' . cw_icon( 'pin', 18 ) . ( cw_biz( 'map_url' ) ? '<a href="' . esc_url( cw_biz( 'map_url' ) ) . '" rel="noopener">' . $addr . '</a>' : '<span>' . $addr . '</span>' ) . '</li>';
 			}
 			$html .= '<ul class="cw-contact">' . implode( '', $items ) . '</ul>';
