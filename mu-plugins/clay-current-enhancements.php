@@ -4,6 +4,8 @@
  * Description: Stronger contrast on section labels and the footer note, and no footer social icons that lead nowhere. Built by Taje Thomas.
  * Version: 1.0.0
  * Author: Taje Thomas
+ * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
