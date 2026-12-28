@@ -107,6 +107,31 @@ function clay_variants( $id ) {
 	return $out;
 }
 
+/**
+ * Save each colour's photo (and stock, where WooCommerce tracks it) back onto its variation.
+ * The site's own setup calls this after it links each colour to its picture.
+ */
+function clay_save_variants( $id, $variants ) {
+	foreach ( (array) $variants as $v ) {
+		$obj = empty( $v['vid'] ) ? null : clay_wc( (int) $v['vid'] );
+		if ( ! $obj ) {
+			continue;
+		}
+		$changed = false;
+		if ( ! empty( $v['image'] ) && (int) $v['image'] !== (int) $obj->get_image_id( 'edit' ) ) {
+			$obj->set_image_id( (int) $v['image'] );
+			$changed = true;
+		}
+		if ( isset( $v['stock'] ) && $obj->managing_stock() && (int) $v['stock'] !== (int) $obj->get_stock_quantity( 'edit' ) ) {
+			$obj->set_stock_quantity( (int) $v['stock'] );
+			$changed = true;
+		}
+		if ( $changed ) {
+			$obj->save();
+		}
+	}
+}
+
 /** The full price, before any sale. */
 function clay_regular( $id ) {
 	$p = clay_wc( $id );
