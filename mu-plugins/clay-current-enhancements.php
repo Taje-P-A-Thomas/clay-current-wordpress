@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Clay & Current enhancements
- * Description: Stronger contrast on section labels and the footer note, and no footer social icons that lead nowhere. Built by Taje Thomas.
- * Version: 1.0.0
+ * Description: Stronger contrast on section labels and the footer note, no footer social icons that lead nowhere, and an empty bag that shows no subtotal. Built by Taje Thomas.
+ * Version: 1.1.0
  * Author: Taje Thomas
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -31,7 +31,7 @@ add_filter(
 add_action(
 	'wp_head',
 	function () {
-		echo '<style id="clay-current-enhancements">.eyebrow{color:#933f1f}.cw-concept{opacity:1}.news-band__lede{color:#fff}</style>';
+		echo '<style id="clay-current-enhancements">.eyebrow{color:#933f1f}.cw-concept{opacity:1}.news-band__lede{color:#fff}.clay-drawer[hidden],.clay-drawer__foot[hidden]{display:none!important}</style>';
 	},
 	30
 );
