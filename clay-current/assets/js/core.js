@@ -165,6 +165,57 @@
 		if ( e.key === 'ArrowLeft' ) { show( index - 1 ); }
 	} );
 
+	/* Status check: a reference and an email show where a booking, order or message stands. */
+	var check = d.getElementById( 'status-check' );
+	if ( check && window.location.hash === '#status-check' ) { check.open = true; }
+	d.addEventListener( 'submit', function ( e ) {
+		var form = e.target.closest( 'form[data-cw-check]' );
+		if ( ! form ) { return; }
+		e.preventDefault();
+		if ( form.classList.contains( 'is-sending' ) ) { return; }
+		clearErrors( form );
+		var out = form.querySelector( '.cw-check__result' );
+		var payload = collect( form );
+		var missing = false;
+		[ 'ref', 'email' ].forEach( function ( k ) {
+			if ( ! String( payload[ k ] || '' ).trim() ) {
+				var f = form.querySelector( '[data-field="' + k + '"]' );
+				if ( f ) { f.classList.add( 'has-error' ); f.querySelector( '.cw-f__error' ).textContent = 'This is required.'; }
+				missing = true;
+			}
+		} );
+		if ( missing ) { return; }
+		form.classList.add( 'is-sending' );
+		out.className = 'cw-check__result';
+		out.textContent = 'Checking…';
+		fetch( data.rest + 'check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify( { ref: payload.ref, email: payload.email } ), credentials: 'same-origin' } )
+			.then( function ( r ) { return r.json().then( function ( j ) { return { ok: r.ok, body: j }; } ); } )
+			.then( function ( res ) {
+				form.classList.remove( 'is-sending' );
+				var b = res.body || {};
+				out.textContent = '';
+				if ( ! res.ok || ! b.ok ) {
+					out.className = 'cw-check__result is-error';
+					out.textContent = b.message || 'Something went wrong. Please try again.';
+					return;
+				}
+				out.className = 'cw-check__result is-' + ( b.tone || 'neutral' );
+				var head = d.createElement( 'p' );
+				head.className = 'cw-check__status';
+				head.textContent = b.kind + ' ' + b.ref + ': ' + b.status;
+				out.appendChild( head );
+				var info = d.createElement( 'p' );
+				info.className = 'cw-check__info';
+				info.textContent = ( b.when ? 'For ' + b.when + '. ' : '' ) + 'Received ' + b.received + '.';
+				out.appendChild( info );
+			} )
+			.catch( function () {
+				form.classList.remove( 'is-sending' );
+				out.className = 'cw-check__result is-error';
+				out.textContent = 'We couldn’t reach the site. Check your connection and try again.';
+			} );
+	} );
+
 	/* Small helpers shared with the site's own script. */
 	window.cw = {
 		money: function ( n ) {

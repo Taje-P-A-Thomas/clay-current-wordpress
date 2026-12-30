@@ -180,16 +180,25 @@ function cw_handle_form( WP_REST_Request $req ) {
 	// Confirmation to the visitor.
 	if ( ! empty( $data['email'] ) && is_callable( $form['confirm'] ) ) {
 		$body = call_user_func( $form['confirm'], $data, $post_id );
+		if ( $body && ( ! isset( $form['lookup'] ) || $form['lookup'] ) ) {
+			$body .= "\n\nYour reference: " . cw_entry_ref( $post_id ) . "\nCheck where it stands any time, with this reference and your email: " . cw_status_check_url();
+		}
 		if ( $body ) {
 			wp_mail( $data['email'], cw_biz( 'name' ) . ': ' . sprintf( 'we received your %s', strtolower( $form['singular'] ) ), $body );
 		}
 	}
 
 	$success = is_callable( $form['success'] ) ? call_user_func( $form['success'], $data, $post_id ) : $form['success'];
+	$message = html_entity_decode( wp_strip_all_tags( (string) $success ), ENT_QUOTES, 'UTF-8' );
+	$ref     = ( ! isset( $form['lookup'] ) || $form['lookup'] ) ? cw_entry_ref( $post_id ) : '';
+	if ( $ref && false === strpos( $message, $ref ) ) {
+		$message .= ' Your reference: ' . $ref . '.';
+	}
 	return array(
 		'ok'      => true,
-		'message' => html_entity_decode( wp_strip_all_tags( (string) $success ), ENT_QUOTES, 'UTF-8' ),
+		'message' => $message,
 		'id'      => $post_id,
+		'ref'     => $ref,
 	);
 }
 
@@ -346,7 +355,7 @@ cw_block(
 			$html .= cw_form_traps();
 			$html .= '<div class="cw-form__foot"><button class="cw-btn" type="submit">' . esc_html( $a['button'] ? $a['button'] : 'Send message' ) . '</button><p class="cw-form__fine">We only use your details to reply.</p></div>';
 			$html .= '<p class="cw-form__status" aria-live="polite"></p></form>';
-			return '<div class="cw-form-wrap">' . $html . '</div>';
+			return '<div class="cw-form-wrap">' . $html . '</div>' . cw_status_check_panel();
 		},
 	)
 );

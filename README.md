@@ -18,6 +18,9 @@ Built by Taje Thomas.
 - If WooCommerce is switched off, the theme's own catalogue, bag and checkout take over, so the shop never breaks
 - Prices shown as J$ with no cents, the parish list in the address form, a newsletter list and product structured data
 - PayPal sandbox test checkout (no real money): a "PayPal (test sandbox)" payment method in the Checkout block
+- A status check: every booking, order or message gets a reference (for example CLAY-128) in its thank-you message and email, and visitors enter it with their email under the contact form to see where it stands
+- An "at a glance" dashboard widget: for every list, how many are waiting, how many came in this week and in all
+- Colours that mean the same thing everywhere: one main action colour for buttons, green for confirmed or done, amber for waiting, grey for closed, and red only for errors (all at WCAG AA contrast)
 
 ## Stack
 
@@ -47,6 +50,8 @@ clay-current/                      the Clay & Current block theme
       fields.php             custom fields on posts
       blocks.php             dynamic blocks
       inbox.php, forms.php   working forms: dashboard inbox, REST endpoint, spam traps
+      status-check.php       references and the visitor status check (POST /wp-json/<prefix>/v1/check)
+      dashboard.php          the "at a glance" dashboard widget
       media.php, icons.php, helpers.php, seo.php
     content.php              the demo content built on activation
   templates/, parts/         block templates and template parts

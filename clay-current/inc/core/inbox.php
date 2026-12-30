@@ -17,8 +17,10 @@ $GLOBALS['cw_forms'] = array();
  * Register a form and the dashboard list its entries go into.
  *
  * Keys: post_type, label, singular, icon, fields (key => label, type, required, options),
- * statuses (key => label), columns (field keys), validate (callable returning array|WP_Error),
- * title (callable), confirm (callable returning email text or ''), success (callable or string).
+ * statuses (key => label), tones (status key => success, pending or neutral; optional),
+ * lookup (false to leave it out of the visitor status check), columns (field keys),
+ * validate (callable returning array|WP_Error), title (callable), confirm (callable returning
+ * email text or ''), success (callable or string).
  */
 function cw_register_form( $key, $args ) {
 	$GLOBALS['cw_forms'][ $key ] = wp_parse_args(
@@ -177,7 +179,7 @@ add_action(
 						$s     = get_post_meta( $post_id, '_cw_status', true );
 						$s     = $s ? $s : 'new';
 						$label = isset( $form['statuses'][ $s ] ) ? $form['statuses'][ $s ] : $s;
-						echo '<span class="cw-status cw-status--' . esc_attr( $s ) . '" style="display:inline-block;padding:2px 8px;border-radius:99px;background:' . ( 'new' === $s ? '#fff3cd' : ( in_array( $s, array( 'cancelled', 'declined' ), true ) ? '#f8d7da' : '#d1e7dd' ) ) . '">' . esc_html( $label ) . '</span>';
+						echo '<span class="cw-status cw-status--' . esc_attr( $s ) . '" style="' . esc_attr( cw_status_pill_style( cw_status_tone( $s, $form ) ) ) . '">' . esc_html( $label ) . '</span>';
 					} elseif ( 0 === strpos( $col, 'cw_' ) ) {
 						echo esc_html( cw_entry( $post_id, substr( $col, 3 ) ) );
 					}
@@ -237,3 +239,5 @@ add_action(
 );
 
 require CW_DIR . '/inc/core/forms.php';
+require CW_DIR . '/inc/core/status-check.php';
+require CW_DIR . '/inc/core/dashboard.php';

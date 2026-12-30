@@ -187,6 +187,8 @@ cw_register_form(
 	'news',
 	array(
 		'post_type' => 'clay_sub',
+		'lookup'    => false, // Newsletter sign-ups have nothing to check.
+		'tones'     => array( 'new' => 'success' ),
 		'label'     => 'Newsletter',
 		'singular'  => 'Subscriber',
 		'icon'      => 'dashicons-megaphone',

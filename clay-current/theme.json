@@ -64,13 +64,13 @@
       "h1": { "typography": { "fontSize": "var(--wp--preset--font-size--xx-large)" } },
       "h2": { "typography": { "fontSize": "var(--wp--preset--font-size--x-large)" } },
       "h3": { "typography": { "fontSize": "1.35rem" } },
-      "link": { "color": { "text": "var(--wp--preset--color--clay)" }, ":hover": { "color": { "text": "var(--wp--preset--color--clay-dark)" } } },
+      "link": { "color": { "text": "var(--wp--preset--color--clay-dark)" }, ":hover": { "color": { "text": "var(--wp--preset--color--ink)" } } },
       "button": {
-        "color": { "background": "var(--wp--preset--color--ink)", "text": "var(--wp--preset--color--paper)" },
+        "color": { "background": "var(--wp--preset--color--clay)", "text": "#fff" },
         "border": { "radius": "4px" },
         "typography": { "fontWeight": "600", "fontSize": "0.92rem", "letterSpacing": "0.04em" },
         "spacing": { "padding": { "top": "1em", "bottom": "1em", "left": "1.8em", "right": "1.8em" } },
-        ":hover": { "color": { "background": "var(--wp--preset--color--clay)" } }
+        ":hover": { "color": { "background": "var(--wp--preset--color--clay-dark)" } }
       }
     },
     "blocks": {
