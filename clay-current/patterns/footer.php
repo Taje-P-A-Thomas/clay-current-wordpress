@@ -98,7 +98,7 @@
 <!-- /wp:group -->
 
 <!-- wp:paragraph {"className":"cw-concept"} -->
-<p class="cw-concept">Concept website by Tajé Thomas. Clay &amp; Current is a fictional studio; products, prices and details are placeholders.</p>
+<p class="cw-concept">Concept website. Designed and Developed by Tajé Pierre André Thomas. Clay &amp; Current is a fictional studio; products, prices and details are placeholders.</p>
 <!-- /wp:paragraph --></div>
 <!-- /wp:group --></div>
 <!-- /wp:group -->

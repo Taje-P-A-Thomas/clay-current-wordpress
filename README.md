@@ -6,7 +6,7 @@ A full WordPress block theme for **Clay & Current**, a small Kingston pottery st
 
 **Live site:** https://claycurrent.42web.io
 
-Built by Taje Thomas.
+Designed and Developed by Tajé Pierre André Thomas.
 
 ## Screenshots
 
