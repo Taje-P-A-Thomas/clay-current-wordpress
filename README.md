@@ -8,6 +8,15 @@ A full WordPress block theme for **Clay & Current**, a small Kingston pottery st
 
 Built by Taje Thomas.
 
+## Screenshots
+
+From the live site, January 2027.
+
+| | |
+| --- | --- |
+| ![Home: handmade ceramics for the everyday table](docs/screenshots/home.jpg)<br>Home: handmade ceramics for the everyday table | ![Product page with glaze choices](docs/screenshots/product.jpg)<br>Product page with glaze choices |
+| ![Custom orders with the check-your-status panel](docs/screenshots/status-check.jpg)<br>Custom orders with the check-your-status panel | |
+
 ## Features
 
 - A filterable catalogue: category, colour, price, in stock and on sale, with sorting
